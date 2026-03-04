@@ -1,0 +1,66 @@
+@model CafeMenuApp.Models.User
+@{
+    
+    ViewData["Title"] = "Giriş Yap"; 
+}
+
+<style>
+    .login-wrapper { min-height: calc(100vh - 100px); display: flex; align-items: center; justify-content: center; }
+    .login-card { border-radius: 24px; border: 1px solid #F0E6D2; box-shadow: 0 15px 35px rgba(92, 58, 33, 0.08); overflow: hidden; max-width: 900px; width: 100%; background: white; }
+    .login-img-bg { background: linear-gradient(135deg, rgba(92, 58, 33, 0.9) 0%, rgba(211, 84, 0, 0.9) 100%), url('https://images.unsplash.com/photo-1554118811-1e0d58224f24?q=80&w=1000&auto=format&fit=crop'); background-size: cover; background-position: center; display: flex; flex-direction: column; justify-content: center; padding: 40px; color: white; }
+    .custom-input { background-color: #FAF8F5; border: 1px solid #E8D5B7; border-radius: 12px; padding: 14px 20px; font-weight: 500; }
+    .custom-input:focus { border-color: #D35400; box-shadow: 0 0 0 0.25rem rgba(211, 84, 0, 0.15); background-color: #fff; }
+    .btn-login { background-color: #D35400; color: white; border: none; border-radius: 12px; font-weight: 700; padding: 14px; font-size: 1.1rem; transition: all 0.3s; }
+    .btn-login:hover { background-color: #4A2E1B; color: white; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(74, 46, 27, 0.2); }
+</style>
+
+<div class="container login-wrapper">
+    <div class="row login-card m-3 m-md-0">
+        <div class="col-md-5 login-img-bg d-none d-md-flex">
+            <i class="bi bi-cup-hot-fill mb-3" style="font-size: 3.5rem; color: #FFF3E0;"></i>
+            <h2 class="fw-bolder mb-3" style="letter-spacing: -1px;">İşletmenizi<br>Yönetin.</h2>
+            <p class="opacity-75" style="font-size: 0.95rem; line-height: 1.6;">Menünüzü dijitalleştirin, fiyatlarınızı anında güncelleyin ve satışlarınızı saniyeler içinde takip edin.</p>
+        </div>
+        
+        <div class="col-md-7 p-4 p-md-5">
+            <div class="px-md-3 py-md-4">
+                <h3 class="fw-bolder mb-1" style="color: #4A2E1B;">Hoş Geldiniz</h3>
+                <p class="text-muted mb-4 small">Yönetim paneline erişmek için bilgilerinizi girin.</p>
+
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger rounded-3 border-0 shadow-sm" style="font-size: 0.9rem;">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Error"]
+                    </div>
+                }
+
+                <form asp-action="Login" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-muted small text-uppercase" style="letter-spacing: 0.5px;">Kullanıcı Adı</label>
+                        <div class="input-group">
+                            <span class="input-group-text border-0 bg-transparent position-absolute z-3" style="margin-top: 14px; margin-left: 5px;"><i class="bi bi-person text-muted"></i></span>
+                            <input type="text" name="Username" class="form-control custom-input" style="padding-left: 45px;" placeholder="Kullanıcı adınızı girin" required />
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-muted small text-uppercase" style="letter-spacing: 0.5px;">Şifre</label>
+                        <div class="input-group">
+                            <span class="input-group-text border-0 bg-transparent position-absolute z-3" style="margin-top: 14px; margin-left: 5px;"><i class="bi bi-shield-lock text-muted"></i></span>
+                            <input type="password" name="Password" class="form-control custom-input" style="padding-left: 45px;" placeholder="••••••••" required />
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-login w-100 mt-2">
+                        Giriş Yap <i class="bi bi-arrow-right ms-2"></i>
+                    </button>
+                </form>
+                
+                <div class="text-center mt-4">
+                    <a href="/" class="text-decoration-none text-muted small fw-medium hover-accent"><i class="bi bi-arrow-left me-1"></i> Ana Sayfaya Dön</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

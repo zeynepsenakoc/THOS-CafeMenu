@@ -1,0 +1,194 @@
+@model CafeMenuApp.Controllers.MenuViewModel
+@{
+    ViewData["Title"] = Model.Cafe.CafeName + " Menü";
+}
+
+<style>
+    body { background-color: #FAF8F5; }
+    .kiosk-header { background: linear-gradient(135deg, #5C3A21 0%, #C46C3B 100%); color: #FFF3E0; padding: 30px; border-radius: 20px; box-shadow: 0 10px 25px rgba(92, 58, 33, 0.15); margin-bottom: 30px; }
+    .category-card { background: white; border: 1px solid #F0E6D2; border-radius: 16px; overflow: hidden; }
+    .list-group-item { border: none; padding: 12px 20px; color: #4A2E1B; font-weight: 500; transition: all 0.2s; border-left: 4px solid transparent; }
+    .list-group-item:hover { background-color: #FAF8F5; color: #D35400; }
+    .list-group-item.active { background-color: #FFF3E0; color: #D35400; border-left-color: #D35400; font-weight: 700; z-index: 1; }
+    .product-card { border: 1px solid #F0E6D2; border-radius: 16px; overflow: hidden; transition: all 0.3s ease; background: white; }
+    .product-card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(92, 58, 33, 0.1); border-color: #E8D5B7; }
+    .product-img { height: 220px; object-fit: cover; width: 100%; border-bottom: 1px solid #FAF8F5; }
+    .product-title { color: #4A2E1B; font-weight: 700; font-size: 1.2rem; letter-spacing: -0.5px; }
+    .price-tag { color: #D35400; font-weight: 800; font-size: 1.4rem; transition: color 0.3s ease; }
+    .badge-cat { background-color: #FAF8F5; color: #8D6E63; border: 1px solid #F0E6D2; font-weight: 500; }
+    .badge-prop { background-color: #FFF3E0; color: #D35400; border: none; font-weight: 600; }
+    
+  
+    .currency-btn { border: 1px solid #F0E6D2; background: white; color: #4A2E1B; font-weight: bold; transition: all 0.2s; }
+    .currency-btn.active { background: #D35400; color: white; border-color: #D35400; }
+    
+   
+    .search-input { border-radius: 20px 0 0 20px; border: 1px solid #F0E6D2; background: white; padding-left: 20px; }
+    .search-input:focus { box-shadow: none; border-color: #D35400; }
+    .search-btn { border-radius: 0 20px 20px 0; background: #D35400; color: white; border: none; padding: 0 20px; }
+</style>
+
+<div class="container pb-5 mt-4">
+    <div class="kiosk-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div class="d-flex align-items-center gap-3">
+            @if (!string.IsNullOrEmpty(Model.Cafe.LogoPath))
+            {
+                <img src="@Model.Cafe.LogoPath" alt="Logo" style="width: 70px; height: 70px; object-fit: cover; border-radius: 16px; border: 2px solid rgba(255,255,255,0.5);" />
+            }
+            <div>
+                <h1 class="fw-bolder mb-1" style="text-shadow: 2px 2px 4px rgba(0,0,0,0.2);">@Model.Cafe.CafeName</h1>
+                <p class="mb-0 opacity-75"><i class="bi bi-info-circle me-1"></i> @(string.IsNullOrEmpty(Model.Cafe.Description) ? "Dijital Menü" : Model.Cafe.Description)</p>
+            </div>
+        </div>
+        
+        <div class="bg-white p-2 rounded-pill shadow-sm d-flex gap-1">
+            <button class="btn currency-btn active rounded-pill px-3" onclick="changeCurrency('TRY')">₺ TRY</button>
+            <button class="btn currency-btn rounded-pill px-3" onclick="changeCurrency('USD')">$ USD</button>
+            <button class="btn currency-btn rounded-pill px-3" onclick="changeCurrency('EUR')">€ EUR</button>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-3">
+            <form action="/Menu" method="get" class="d-flex shadow-sm mb-3">
+                <input type="hidden" name="cafeId" value="@Model.CafeId" />
+                <input type="text" name="search" class="form-control search-input" placeholder="Ürün Ara..." value="@Model.SearchQuery" />
+                <button type="submit" class="search-btn"><i class="bi bi-search"></i></button>
+            </form>
+
+            <div class="category-card shadow-sm sticky-top" style="top: 20px;">
+                <div class="p-3 border-bottom" style="background-color: #FAF8F5;">
+                    <h5 class="mb-0 fw-bolder" style="color: #4A2E1B;"><i class="bi bi-funnel-fill me-2" style="color: #D35400;"></i>Kategoriler</h5>
+                </div>
+                <div class="list-group list-group-flush">
+                    <a href="/Menu?cafeId=@Model.CafeId" class="list-group-item list-group-item-action @(Model.SelectedCategoryId == null ? "active" : "")">Tüm Ürünler</a>
+                    @foreach (var cat in Model.Categories)
+                    {
+                        <a href="/Menu?cafeId=@Model.CafeId&categoryId=@cat.CategoryId" class="list-group-item list-group-item-action @(Model.SelectedCategoryId == cat.CategoryId ? "active" : "")">@cat.CategoryName</a>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+            @if (!Model.Products.Any())
+            {
+                <div class="text-center py-5 bg-white rounded-4 border" style="border-style: dashed !important; border-color: #E8D5B7 !important;">
+                    <i class="bi bi-search text-muted mb-3 d-block" style="font-size: 3rem; opacity: 0.3;"></i>
+                    <h4 class="fw-bold" style="color: #8D6E63;">Aramanıza uygun ürün bulunamadı.</h4>
+                </div>
+            }
+            
+            <div class="row g-4">
+                @foreach (var item in Model.Products)
+                {
+                    <div class="col-md-6 col-xl-4">
+                        <div class="product-card h-100 d-flex flex-column shadow-sm position-relative @(!item.IsActive ? "opacity-75" : "")" style="@(!item.IsActive ? "filter: grayscale(80%); pointer-events: none;" : "")">
+                            
+                            @if (!item.IsActive)
+                            {
+                                <div class="position-absolute w-100 h-100 d-flex align-items-center justify-content-center" style="z-index: 10; background: rgba(255,255,255,0.4);">
+                                    <span class="badge bg-danger py-2 px-4 shadow-lg border border-white" style="font-size: 1.5rem; transform: rotate(-15deg); letter-spacing: 2px;">TÜKENDİ</span>
+                                </div>
+                            }
+
+                            @if (!string.IsNullOrEmpty(item.ImagePath))
+                            {
+                                <img src="@item.ImagePath" class="product-img" alt="@item.ProductName" />
+                            }
+                            else
+                            {
+                                <div class="product-img d-flex align-items-center justify-content-center" style="background-color: #FAF8F5;">
+                                    <i class="bi bi-image text-muted" style="font-size: 3rem; opacity: 0.2;"></i>
+                                </div>
+                            }
+                            
+                            <div class="card-body p-4 flex-grow-1">
+                                <h5 class="product-title mb-2">@item.ProductName</h5>
+                                <span class="badge badge-cat mb-3">@item.Category?.CategoryName</span>
+                                @if (item.ProductProperties.Any())
+                                {
+                                    <div class="d-flex flex-wrap gap-1 mt-2">
+                                        @foreach (var pp in item.ProductProperties)
+                                        {
+                                            <span class="badge badge-prop">@pp.Property?.Key: @pp.Property?.Value</span>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                            
+                            <div class="card-footer bg-white border-top-0 p-4 pt-0">
+                                <div class="price-tag dynamic-price" data-try="@item.Price.ToString("F2", new System.Globalization.CultureInfo("en-US"))">
+                                    @item.Price.ToString("C2", new System.Globalization.CultureInfo("tr-TR"))
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            @if (Model.TotalPages > 1)
+            {
+                <nav class="mt-5">
+                    <ul class="pagination justify-content-center">
+                        @for (int i = 1; i <= Model.TotalPages; i++)
+                        {
+                            <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                                <a class="page-link shadow-sm border-0 mx-1 rounded-3 @(i == Model.CurrentPage ? "bg-warning text-dark fw-bold" : "text-dark")" 
+                                   style="@(i == Model.CurrentPage ? "background-color: #D35400 !important; color: white !important;" : "")"
+                                   href="/Menu?cafeId=@Model.CafeId&categoryId=@Model.SelectedCategoryId&search=@Model.SearchQuery&page=@i&pageSize=@Model.PageSize">@i</a>
+                            </li>
+                        }
+                    </ul>
+                </nav>
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+    let rates = { TRY: 1, USD: 0, EUR: 0 };
+    let currentCurrency = 'TRY';
+
+   
+    function fetchRates() {
+        fetch('https://open.er-api.com/v6/latest/TRY')
+            .then(r => r.json())
+            .then(data => {
+                rates.USD = data.rates.USD;
+                rates.EUR = data.rates.EUR;
+                if(currentCurrency !== 'TRY') updatePrices(); 
+            });
+    }
+
+    
+    function changeCurrency(currency) {
+        currentCurrency = currency;
+        
+       
+        document.querySelectorAll('.currency-btn').forEach(btn => {
+            btn.classList.remove('active');
+            if(btn.innerText.includes(currency)) btn.classList.add('active');
+        });
+
+        updatePrices();
+    }
+
+    function updatePrices() {
+        const symbols = { 'TRY': '₺', 'USD': '$', 'EUR': '€' };
+        
+        document.querySelectorAll('.dynamic-price').forEach(el => {
+            const priceTRY = parseFloat(el.getAttribute('data-try'));
+            let convertedPrice = priceTRY;
+            
+            if(currentCurrency !== 'TRY') {
+                convertedPrice = priceTRY * rates[currentCurrency];
+            }
+            
+            el.textContent = symbols[currentCurrency] + convertedPrice.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        });
+    }
+
+    fetchRates();
+    setInterval(fetchRates, 60000);
+</script>

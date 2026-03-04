@@ -1,0 +1,78 @@
+@{
+    ViewData["Title"] = "Yeni İşletme/Kullanıcı Ekle";
+}
+
+<style>
+    .admin-card { border-radius: 20px; border: 1px solid #F0E6D2; box-shadow: 0 10px 30px rgba(92, 58, 33, 0.08); }
+    .section-title { color: #D35400; font-weight: 700; font-size: 1.1rem; border-bottom: 2px solid #F0E6D2; padding-bottom: 10px; margin-bottom: 20px; }
+    .custom-input { background-color: #FAF8F5; border: 1px solid #E8D5B7; border-radius: 10px; padding: 12px 15px; }
+    .custom-input:focus { border-color: #D35400; box-shadow: 0 0 0 0.25rem rgba(211, 84, 0, 0.15); background-color: #fff; }
+    .btn-brand { background-color: #D35400; color: white; border: none; border-radius: 12px; font-weight: 600; padding: 12px 28px; transition: all 0.2s; }
+    .btn-brand:hover { background-color: #A04000; color: white; transform: translateY(-2px); }
+    .btn-outline-brand { color: #4A2E1B; border: 1px solid #E8D5B7; border-radius: 12px; font-weight: 600; padding: 12px 28px; background: white; transition: all 0.2s; text-decoration: none;}
+    .btn-outline-brand:hover { background: #FAF8F5; color: #D35400; border-color: #D35400; }
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bolder" style="color: #4A2E1B; letter-spacing: -0.5px;">Yeni İşletme ve Yönetici Ekle</h2>
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger rounded-4 border-0 shadow-sm">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["Error"]
+    </div>
+}
+
+<div class="card admin-card bg-white">
+    <div class="card-body p-5">
+        <form asp-action="CreateUser" method="post">
+            @Html.AntiForgeryToken()
+            
+            <div class="section-title">
+                <i class="bi bi-shop me-2"></i>1. İşletme Bilgileri
+            </div>
+            <div class="row mb-4">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold text-muted small text-uppercase" style="letter-spacing: 0.5px;">Kafe Adı</label>
+                    <input type="text" name="cafeName" class="form-control custom-input" placeholder="Örn: Mola Kafe" required />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold text-muted small text-uppercase" style="letter-spacing: 0.5px;">Kısa Açıklama</label>
+                    <input type="text" name="description" class="form-control custom-input" placeholder="Örn: Şehrin en iyi kahvesi" required />
+                </div>
+            </div>
+
+            <div class="section-title mt-4">
+                <i class="bi bi-person-badge me-2"></i>2. Yönetici Bilgileri
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold text-muted small text-uppercase" style="letter-spacing: 0.5px;">Ad</label>
+                    <input type="text" name="name" class="form-control custom-input" required />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold text-muted small text-uppercase" style="letter-spacing: 0.5px;">Soyad</label>
+                    <input type="text" name="surname" class="form-control custom-input" required />
+                </div>
+            </div>
+            <div class="row mb-4">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold text-muted small text-uppercase" style="letter-spacing: 0.5px;">Kullanıcı Adı (Giriş İçin)</label>
+                    <input type="text" name="username" class="form-control custom-input" required />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold text-muted small text-uppercase" style="letter-spacing: 0.5px;">Şifre</label>
+                    <input type="password" name="password" class="form-control custom-input" required />
+                </div>
+            </div>
+            
+            <div class="d-flex justify-content-end gap-3 mt-5 pt-4 border-top">
+                <a asp-action="Users" class="btn btn-outline-brand">İptal</a>
+                <button type="submit" class="btn btn-brand">
+                    <i class="bi bi-check2-circle me-2"></i>Kaydet ve Sisteme Ekle
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

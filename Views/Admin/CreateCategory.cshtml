@@ -1,0 +1,27 @@
+@model CafeMenuApp.Models.Category
+@{
+    ViewData["Title"] = "Yeni Kategori";
+}
+
+<h2 class="mb-4">Yeni Kategori</h2>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form asp-action="CreateCategory" method="post">
+            @Html.AntiForgeryToken()
+            <div class="mb-3">
+                <label asp-for="CategoryName" class="form-label"></label>
+                <input asp-for="CategoryName" class="form-control" />
+                <span asp-validation-for="CategoryName" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="ParentCategoryId" class="form-label"></label>
+                <select asp-for="ParentCategoryId" asp-items="@(ViewBag.ParentCategories as SelectList)" class="form-select">
+                    <option value="">-- Ana Kategori --</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-dark">Kaydet</button>
+            <a asp-action="Categories" class="btn btn-outline-secondary ms-2">İptal</a>
+        </form>
+    </div>
+</div>

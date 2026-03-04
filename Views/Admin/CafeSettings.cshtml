@@ -1,0 +1,75 @@
+@model CafeMenuApp.Models.Cafe
+@{
+    ViewData["Title"] = "İşletme Ayarları";
+}
+
+<style>
+    .admin-card { border-radius: 20px; border: 1px solid #F0E6D2; box-shadow: 0 10px 30px rgba(92, 58, 33, 0.08); }
+    .custom-input { background-color: #FAF8F5; border: 1px solid #E8D5B7; border-radius: 10px; padding: 12px 15px; }
+    .custom-input:focus { border-color: #D35400; box-shadow: 0 0 0 0.25rem rgba(211, 84, 0, 0.15); background-color: #fff; }
+    .btn-brand { background-color: #D35400; color: white; border: none; border-radius: 12px; font-weight: 600; padding: 12px 28px; transition: all 0.2s; }
+    .btn-brand:hover { background-color: #A04000; color: white; transform: translateY(-2px); }
+    .logo-preview { width: 120px; height: 120px; object-fit: cover; border-radius: 20px; border: 2px dashed #D35400; padding: 4px; }
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bolder" style="color: #4A2E1B; letter-spacing: -0.5px;">İşletme Profili</h2>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success rounded-4 border-0 shadow-sm" style="background-color: #D1E7DD; color: #0F5132;">
+        <i class="bi bi-check-circle-fill me-2"></i> @TempData["Success"]
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger rounded-4 border-0 shadow-sm">
+        <i class="bi bi-shield-lock-fill me-2"></i> @TempData["Error"]
+    </div>
+}
+
+<div class="card admin-card bg-white">
+    <div class="card-body p-5">
+        <form asp-action="CafeSettings" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="CafeId" />
+
+            <div class="row align-items-center mb-5 pb-4 border-bottom">
+                <div class="col-auto">
+                    @if (!string.IsNullOrEmpty(Model.LogoPath))
+                    {
+                        <img src="@Model.LogoPath" class="logo-preview shadow-sm" alt="Cafe Logo" />
+                    }
+                    else
+                    {
+                        <div class="logo-preview d-flex align-items-center justify-content-center bg-light text-muted">
+                            <i class="bi bi-shop" style="font-size: 3rem;"></i>
+                        </div>
+                    }
+                </div>
+                <div class="col">
+                    <label class="form-label fw-bold text-muted small text-uppercase" style="letter-spacing: 0.5px;">İşletme Logosu (Max 2MB)</label>
+                    <input type="file" name="logoFile" class="form-control custom-input" accept=".jpg,.jpeg,.png,.webp" />
+                    <small class="text-muted d-block mt-2">Bu logo, müşterilerinizin gördüğü Kiosk ekranının en tepesinde yer alacaktır.</small>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label fw-bold text-muted small text-uppercase" style="letter-spacing: 0.5px;">Kafe Adı</label>
+                <input asp-for="CafeName" class="form-control custom-input" required />
+            </div>
+            
+            <div class="mb-4">
+                <label class="form-label fw-bold text-muted small text-uppercase" style="letter-spacing: 0.5px;">Kısa Açıklama / Slogan</label>
+                <textarea asp-for="Description" class="form-control custom-input" rows="3"></textarea>
+            </div>
+
+            <div class="d-flex justify-content-end mt-4">
+                <button type="submit" class="btn btn-brand">
+                    <i class="bi bi-cloud-arrow-up-fill me-2"></i>Profili Güncelle
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

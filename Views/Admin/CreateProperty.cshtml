@@ -1,0 +1,26 @@
+@model CafeMenuApp.Models.Property
+@{
+    ViewData["Title"] = "Yeni Özellik";
+}
+
+<h2 class="mb-4">Yeni Özellik</h2>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form asp-action="CreateProperty" method="post">
+            @Html.AntiForgeryToken()
+            <div class="mb-3">
+                <label asp-for="Key" class="form-label"></label>
+                <input asp-for="Key" class="form-control" placeholder="Örn: Boyut, Süt Tipi, Şeker" />
+                <span asp-validation-for="Key" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Value" class="form-label"></label>
+                <input asp-for="Value" class="form-control" placeholder="Örn: Büyük, Badem Sütü, Şekersiz" />
+                <span asp-validation-for="Value" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-dark">Kaydet</button>
+            <a asp-action="Properties" class="btn btn-outline-secondary ms-2">İptal</a>
+        </form>
+    </div>
+</div>

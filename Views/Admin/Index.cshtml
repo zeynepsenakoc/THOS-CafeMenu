@@ -1,0 +1,188 @@
+@{
+    ViewData["Title"] = "Dashboard";
+    var chartLabels = System.Text.Json.JsonSerializer.Serialize(ViewBag.ChartLabels);
+    var chartData = System.Text.Json.JsonSerializer.Serialize(ViewBag.ChartData);
+ 
+    var priceLabels = ViewBag.IsSuperAdmin ? "[]" : System.Text.Json.JsonSerializer.Serialize(ViewBag.PriceLabels);
+    var priceData = ViewBag.IsSuperAdmin ? "[]" : System.Text.Json.JsonSerializer.Serialize(ViewBag.PriceData);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bolder mb-1" style="color: #4A2E1B; letter-spacing: -0.5px;">Hoş Geldiniz, @ViewBag.FullName</h2>
+        <p class="text-muted small mb-0">
+            @(ViewBag.IsSuperAdmin ? "Sistem genelindeki güncel istatistikleri inceliyorsunuz." : "İşletmenizin güncel özetini inceliyorsunuz.")
+        </p>
+    </div>
+</div>
+
+@if (ViewBag.IsSuperAdmin)
+{
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 rounded-4" style="background: linear-gradient(135deg, #1B3A5C 0%, #2E5F8A 100%); color: white;">
+                <div class="card-body p-4 text-center">
+                    <i class="bi bi-shop mb-3 d-block opacity-75" style="font-size: 2rem;"></i>
+                    <h1 class="display-4 fw-bold mb-0">@ViewBag.TotalCafes</h1>
+                    <p class="mb-0 opacity-75 text-uppercase small fw-bold mt-2" style="letter-spacing: 1px;">Kayıtlı İşletme</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 rounded-4" style="background: linear-gradient(135deg, #5C3A21 0%, #C46C3B 100%); color: white;">
+                <div class="card-body p-4 text-center">
+                    <i class="bi bi-people mb-3 d-block opacity-75" style="font-size: 2rem;"></i>
+                    <h1 class="display-4 fw-bold mb-0">@ViewBag.TotalUsers</h1>
+                    <p class="mb-0 opacity-75 text-uppercase small fw-bold mt-2" style="letter-spacing: 1px;">Toplam Kullanıcı</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 rounded-4 bg-white">
+                <div class="card-body p-4 text-center">
+                    <i class="bi bi-cup-hot mb-3 d-block" style="font-size: 2rem; color: #D35400;"></i>
+                    <h1 class="display-4 fw-bold mb-0" style="color: #4A2E1B;">@ViewBag.TotalProducts</h1>
+                    <p class="mb-0 text-muted text-uppercase small fw-bold mt-2" style="letter-spacing: 1px;">Sistemdeki Toplam Ürün</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-12">
+            <div class="card shadow-sm border-0 rounded-4 bg-white">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-4" style="color: #4A2E1B;">İşletmelere Göre Ürün Dağılımı</h5>
+                    <div style="height: 300px; display: flex; justify-content: center;">
+                        <canvas id="platformChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 rounded-4 bg-white">
+                <div class="card-body p-4 text-center">
+                    <h1 class="display-4 fw-bold" style="color: #D35400;">@ViewBag.CategoryCount</h1>
+                    <p class="text-muted text-uppercase small fw-bold mt-2 mb-3" style="letter-spacing: 1px;">Kategori</p>
+                    <a asp-action="Categories" class="btn btn-sm w-100" style="background-color: #FFF3E0; color: #D35400; font-weight: 600;">Yönet</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 rounded-4 bg-white">
+                <div class="card-body p-4 text-center">
+                    <h1 class="display-4 fw-bold" style="color: #D35400;">@ViewBag.ProductCount</h1>
+                    <p class="text-muted text-uppercase small fw-bold mt-2 mb-3" style="letter-spacing: 1px;">Ürün</p>
+                    <a asp-action="Products" class="btn btn-sm w-100" style="background-color: #FFF3E0; color: #D35400; font-weight: 600;">Yönet</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 rounded-4" style="background: linear-gradient(135deg, #1B3A5C 0%, #2E5F8A 100%); color: white;">
+                <div class="card-body p-4 text-center">
+                    <h3 id="exchangeRate" class="display-6 fw-bold mb-2">Yükleniyor...</h3>
+                    <p class="opacity-75 text-uppercase small fw-bold mt-2 mb-1" style="letter-spacing: 1px;">USD/TRY Kur</p>
+                    <small id="exchangeTime" class="opacity-50"></small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 rounded-4 bg-white h-100">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-4 text-uppercase text-muted" style="letter-spacing: 0.5px;">Kategori Dağılımı</h6>
+                    <div style="height: 250px; display: flex; justify-content: center;">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 rounded-4 bg-white h-100">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-4 text-uppercase text-muted" style="letter-spacing: 0.5px;">Son Eklenenler (Fiyat)</h6>
+                    <div style="height: 250px;">
+                        <canvas id="priceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    var labels = @Html.Raw(chartLabels);
+    var data = @Html.Raw(chartData);
+    var isSuperAdmin = @Html.Raw(ViewBag.IsSuperAdmin.ToString().ToLower());
+
+    if (isSuperAdmin) {
+   
+        new Chart(document.getElementById('platformChart'), {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'İşletmedeki Toplam Ürün',
+                    data: data,
+                    backgroundColor: '#1B3A5C',
+                    borderRadius: 8
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+    } else {
+      
+        new Chart(document.getElementById('categoryChart'), {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: data,
+                    backgroundColor: ['#D35400', '#C46C3B', '#E8A838', '#5C3A21', '#8D6E63'],
+                    borderWidth: 0
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, cutout: '70%' }
+        });
+
+        var priceLabels = @Html.Raw(priceLabels);
+        var priceData = @Html.Raw(priceData);
+        
+        new Chart(document.getElementById('priceChart'), {
+            type: 'bar',
+            data: {
+                labels: priceLabels,
+                datasets: [{
+                    label: 'Fiyat (TL)',
+                    data: priceData,
+                    backgroundColor: '#D35400',
+                    borderRadius: 6
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+        });
+
+
+        function fetchExchangeRate() {
+            fetch('https://open.er-api.com/v6/latest/USD')
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    document.getElementById('exchangeRate').textContent = data.rates.TRY.toFixed(2) + ' ₺';
+                    document.getElementById('exchangeTime').textContent = 'Son: ' + new Date().toLocaleTimeString('tr-TR');
+                })
+                .catch(function() {
+                    document.getElementById('exchangeRate').textContent = 'Hata';
+                });
+        }
+        fetchExchangeRate();
+        setInterval(fetchExchangeRate, 10000);
+    }
+</script>

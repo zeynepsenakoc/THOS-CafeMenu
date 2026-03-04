@@ -1,0 +1,131 @@
+﻿@model List<CafeMenuApp.Models.Cafe>
+@{
+    ViewData["Title"] = "Lezzet Dünyası";
+}
+
+<style>
+    body {
+        background-color: #FAF8F5;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .hero-banner {
+        
+        background: linear-gradient(135deg, #5C3A21 0%, #C46C3B 100%); 
+        color: #FFF3E0;
+        padding: 50px 0; 
+        border-bottom-left-radius: 30px;
+        border-bottom-right-radius: 30px;
+        box-shadow: 0 10px 25px rgba(92, 58, 33, 0.2);
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 3rem;
+    }
+    .hero-banner::before {
+        content: '☕'; 
+        position: absolute;
+        font-size: 15rem;
+        opacity: 0.05;
+        top: -50px;
+        right: -20px;
+        transform: rotate(15deg);
+    }
+    .kiosk-card {
+        background: #ffffff;
+        border: 1px solid #F0E6D2;
+        border-radius: 20px;
+        transition: all 0.3s ease;
+        overflow: hidden;
+    }
+    .kiosk-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px rgba(196, 108, 59, 0.15); 
+        border-color: #E8D5B7;
+    }
+    .btn-appetizing {
+        background-color: #D35400; 
+        color: white;
+        border-radius: 12px;
+        font-weight: 600;
+        padding: 12px 24px;
+        transition: all 0.2s;
+        border: none;
+    }
+    .btn-appetizing:hover {
+        background-color: #A04000;
+        transform: scale(1.02);
+        color: white;
+    }
+    .icon-wrapper {
+        width: 70px; 
+        height: 70px; 
+        background: #FFF3E0; 
+        color: #D35400; 
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        transition: all 0.3s ease;
+    }
+    .kiosk-card:hover .icon-wrapper {
+        background: #D35400;
+        color: white;
+        transform: scale(1.1) rotate(5deg);
+    }
+</style>
+
+<div class="hero-banner text-center">
+    <div class="container position-relative" style="z-index: 2;">
+        <h1 class="display-4 fw-bolder mb-3" style="letter-spacing: -1px; text-shadow: 2px 2px 4px rgba(0,0,0,0.2);">
+            Lezzetleri <span style="color: #FFD180;">Keşfet.</span>
+        </h1>
+        <p class="lead mb-4" style="color: #FFE0B2; max-width: 600px; margin: 0 auto; font-size: 1.1rem;">
+            Enfes kahveler ve tatlılar bir tık uzağında. Sipariş vermek istediğin kafeyi hemen seç.
+        </p>
+        <a asp-controller="Account" asp-action="Login" class="btn btn-light shadow-sm fw-bold" style="color: #5C3A21; border-radius: 12px;">
+            <i class="bi bi-shop me-2"></i>Kafe Yönetici Girişi
+        </a>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4 px-3">
+        <h4 class="fw-bolder mb-0" style="color: #4A2E1B; letter-spacing: -0.5px;">Lezzet Durakları</h4>
+        <span class="text-muted fw-medium" style="font-size: 0.9rem;"><i class="bi bi-cup-hot me-1"></i> @Model.Count() işletme</span>
+    </div>
+
+    <div class="row g-4 px-2">
+        @if (!Model.Any())
+        {
+            <div class="col-12 text-center py-5">
+                <div class="p-5 bg-white rounded-4" style="border: 2px dashed #E8D5B7;">
+                    <i class="bi bi-inbox text-slate-300 mb-3 d-block" style="font-size: 3rem; color: #D35400; opacity: 0.5;"></i>
+                    <h5 class="fw-bold" style="color: #5C3A21;">Sistemde henüz aktif işletme bulunmuyor.</h5>
+                </div>
+            </div>
+        }
+        else
+        {
+            @foreach (var cafe in Model)
+            {
+                <div class="col-lg-4 col-md-6">
+                    <div class="kiosk-card h-100 d-flex flex-column">
+                        <div class="p-4 flex-grow-1 text-center">
+                            <div class="icon-wrapper mx-auto mb-3">
+                                <i class="bi bi-cup-hot-fill"></i>
+                            </div>
+                            <h4 class="fw-bolder mb-2" style="color: #4A2E1B; letter-spacing: -0.5px;">@cafe.CafeName</h4>
+                            <p class="small mb-0 lh-lg" style="color: #8D6E63;">@(string.IsNullOrEmpty(cafe.Description) ? "Lezzet dolu bir mola için menümüzü inceleyin." : cafe.Description)</p>
+                        </div>
+                        <div class="p-3 border-top" style="background-color: #FAF8F5;">
+                            <a href="/Menu?cafeId=@cafe.CafeId" class="btn btn-appetizing w-100 d-flex justify-content-between align-items-center px-4">
+                                <span class="fw-bold">Menüyü İncele</span>
+                                <i class="bi bi-arrow-right fs-5"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</div>

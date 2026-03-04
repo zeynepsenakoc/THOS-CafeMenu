@@ -1,0 +1,74 @@
+@model List<CafeMenuApp.Models.User>
+@{
+    ViewData["Title"] = "İşletmeler ve Kullanıcılar";
+}
+
+<style>
+    .admin-card { border-radius: 20px; border: 1px solid #F0E6D2; box-shadow: 0 10px 30px rgba(92, 58, 33, 0.08); overflow: hidden; }
+    .custom-table { margin-bottom: 0; }
+    .custom-table thead th { background-color: #FAF8F5; color: #4A2E1B; font-weight: 700; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.5px; border-bottom: 2px solid #E8D5B7; padding: 18px 24px; }
+    .custom-table tbody td { padding: 18px 24px; vertical-align: middle; color: #5C3A21; border-bottom: 1px solid #F0E6D2; }
+    .custom-table tbody tr:hover { background-color: #FFFDF8; }
+    .badge-cafe { background-color: #FFF3E0; color: #D35400; border: 1px solid #FFE0B2; padding: 8px 14px; border-radius: 10px; font-weight: 600; font-size: 0.85rem;}
+    .btn-brand-sm { background-color: #D35400; color: white; border: none; border-radius: 8px; font-weight: 600; padding: 8px 16px; transition: all 0.2s; text-decoration: none;}
+    .btn-brand-sm:hover { background-color: #A04000; color: white; }
+    .btn-outline-danger-sm { color: #DC3545; border: 1px solid #DC3545; background: transparent; border-radius: 8px; font-weight: 600; padding: 8px 16px; transition: all 0.2s; }
+    .btn-outline-danger-sm:hover { background: #DC3545; color: white; }
+    .btn-brand-main { background-color: #D35400; color: white; border-radius: 12px; padding: 12px 24px; font-weight: 600; text-decoration: none; transition: all 0.2s; border: none;}
+    .btn-brand-main:hover { background-color: #A04000; color: white; transform: translateY(-2px);}
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bolder mb-1" style="color: #4A2E1B; letter-spacing: -0.5px;">Sistem Kullanıcıları</h2>
+        <p class="text-muted small mb-0">İşletmeleri ve yöneticileri buradan yönetebilirsiniz.</p>
+    </div>
+    <div>
+        <a asp-action="CreateUser" class="btn-brand-main d-inline-block shadow-sm">
+            <i class="bi bi-plus-lg me-2"></i>Yeni İşletme Ekle
+        </a>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success rounded-4 border-0 shadow-sm" style="background-color: #D1E7DD; color: #0F5132;">
+        <i class="bi bi-check-circle-fill me-2"></i> @TempData["Success"]
+    </div>
+}
+
+<div class="card admin-card bg-white">
+    <div class="table-responsive">
+        <table class="table custom-table table-borderless">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>İşletme Adı</th>
+                    <th>Yönetici Ad Soyad</th>
+                    <th>Kullanıcı Adı</th>
+                    <th class="text-end">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="fw-bold" style="color: #C46C3B;">#@item.UserId</td>
+                        <td><span class="badge-cafe"><i class="bi bi-shop me-1"></i> @(item.Cafe?.CafeName ?? "Süper Admin")</span></td>
+                        <td class="fw-bold">@item.Name @item.Surname</td>
+                        <td>@item.Username</td>
+                        <td class="text-end">
+                            <div class="d-flex justify-content-end gap-2">
+                                <a asp-action="EditUser" asp-route-id="@item.UserId" class="btn-brand-sm">Düzenle</a>
+                                <form asp-action="DeleteUser" asp-route-id="@item.UserId" method="post" class="d-inline" onsubmit="return confirm('Bu kullanıcıyı/işletmeyi silmek istediğinize emin misiniz?')">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn-outline-danger-sm">Sil</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
